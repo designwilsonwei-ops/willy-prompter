@@ -1,7 +1,134 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Willy.Prompter</title>
 <style>
-:root{--size:38px;--lh:1.55;--yellow:#ffd23f}*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}body{background:#070707;color:#f7f7f7;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
-#tools{height:46px;display:flex;align-items:center;gap:7px;padding:7px 10px;background:#161616;border-bottom:1px solid #363636}button{border:1px solid #635744;border-radius:5px;background:linear-gradient(#4a4740,#211f1b 48%,#151411 52%,#302d26);color:#f4d58a;padding:5px 9px;cursor:pointer;font-family:Copperplate,"Bank Gothic","Arial Narrow",sans-serif;font-weight:700;letter-spacing:.06em;text-shadow:0 1px #000,0 0 5px #e6a72b66;box-shadow:inset 0 1px #ffffff24,0 1px 2px #000}button:active{transform:translateY(1px);box-shadow:inset 0 1px 4px #000}button.primary{background:linear-gradient(#ffe36d,#d99e16 48%,#9c6508 52%,#efbd2f);color:#171108;border-color:#ffd85a;text-shadow:0 1px #fff7;box-shadow:inset 0 1px #fff8,0 0 7px #ffbd27aa}#play{width:92px;min-width:92px;text-align:center}label{display:flex;align-items:center;gap:4px;color:#aaa;font-size:11px;white-space:nowrap}input[type=range]{width:82px}.grow{flex:1}#stage{position:absolute;inset:46px 0 74px;overflow:auto;scrollbar-width:none}#stage::-webkit-scrollbar{display:none}#text{padding:42px 28px 65vh;font-size:var(--size);line-height:var(--lh);font-weight:620;white-space:pre-wrap;word-break:break-word;letter-spacing:.015em}#line{position:absolute;left:14px;right:14px;top:120px;height:2px;background:linear-gradient(90deg,transparent,var(--yellow) 15% 85%,transparent);opacity:.65;pointer-events:none}#editor{position:absolute;inset:46px 0 74px;background:#111;padding:12px;display:flex;flex-direction:column;gap:8px}textarea{flex:1;resize:none;background:#181818;color:white;border:1px solid #444;border-radius:9px;padding:13px;font-size:18px;line-height:1.55;outline:none}.hidden{display:none!important}#tip{position:absolute;right:10px;bottom:80px;color:#777;font-size:10px;pointer-events:none}#timeDeck{position:absolute;left:0;right:0;bottom:0;height:74px;display:flex;align-items:center;justify-content:center;gap:28px;padding:7px 14px;background:linear-gradient(#181818,#090909);border-top:1px solid #474747;box-shadow:0 -4px 16px #0009}.clock{display:grid;grid-template-columns:auto auto;column-gap:9px;align-items:center}.clockLabel{font:700 10px/1 Copperplate,"Bank Gothic","Arial Narrow",sans-serif;letter-spacing:.18em;color:#a99a7a;writing-mode:vertical-rl;transform:rotate(180deg);text-shadow:0 0 5px #d2aa59aa}.digits{min-width:154px;padding:5px 9px 3px;border:1px solid #4c392a;border-radius:6px;background:#080706;color:#ff5a32;font:700 28px/1.08 SFMono-Regular,Menlo,Monaco,"Courier New",monospace;letter-spacing:.05em;text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 0 5px currentColor,0 0 12px currentColor;box-shadow:inset 0 0 12px #000,0 0 8px #ff4d2226}.clock.speak .digits{color:#73f783;border-color:#294b30;box-shadow:inset 0 0 12px #000,0 0 8px #68ff7926}#timerReset{padding:7px 9px;font-size:10px;color:#ffcf65;border-color:#836324;background:linear-gradient(#66542e,#2c2415 48%,#17130c 52%,#4a3a1e);box-shadow:inset 0 1px #ffe5a64d,0 0 8px #f6a90055}@media(max-width:570px){label.font{display:none}#timeDeck{gap:10px}.digits{min-width:124px;font-size:22px}.clockLabel{display:none}}
+:root {
+  color-scheme: dark;
+  --size:38px;
+  --lh:1.55;
+  --accent:#fafafa;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  height:100vh;
+  display:grid;
+  grid-template-rows:64px minmax(0,1fr) 22px 78px;
+  background:#050505;
+  grid-template-columns:minmax(0,1fr);
+  color:#fafafa;
+  font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+}
+#tools {
+  grid-area:1/1;
+  z-index:2;
+  margin:6px 12px;
+  padding:8px;
+  display:flex;
+  gap:6px;
+  align-items:center;
+  border-radius:26px;
+  background:
+    radial-gradient(ellipse 60% 100% at 12% -30%,#ffffff52,transparent),
+    radial-gradient(ellipse 56% 90% at 90% 130%,#ffffff38,transparent),
+    linear-gradient(172deg,#ffffff1c,transparent 52%,#ffffff0c),#292929a8;
+  -webkit-backdrop-filter:blur(12px) brightness(1.45);
+  backdrop-filter:blur(12px) brightness(1.45);
+  border:1px solid #ffffff45;
+  box-shadow:inset 0 1px 1px #ffffff65,inset 0 -1px 1px #ffffff24,
+             inset 2px 0 4px #ffffff20,inset -2px 0 4px #ffffff20,0 5px 16px #0009;
+}
+button {
+  font:600 13px -apple-system,sans-serif;
+  color:inherit;
+  border:0;
+  border-radius:20px;
+  padding:0 14px;
+  height:34px;
+  background:transparent;
+}
+button.primary {background:var(--accent);color:#111}
+button:hover {background-color:#ffffff22}
+button.primary:hover {background-color:#ddd}
+button:active {filter:brightness(.8)}
+:focus-visible {outline:2px solid white;outline-offset:1px}
+#play {width:94px}
+label {display:flex;align-items:center;gap:8px;flex:1;margin:0 10px;font-weight:500}
+input[type=range] {min-width:0;width:0;flex:1;margin:0;accent-color:var(--accent)}
+#sv {font-variant-numeric:tabular-nums;width:3ch}
+.grow,.hidden {display:none!important}
+#stage,#editor {grid-area:2/1;min-height:0;background:#050505}
+#stage {
+  grid-row:1/3;
+  overflow:auto;
+  -webkit-mask-image:linear-gradient(transparent, #0009 24px 54px, transparent 59px, black 76px);
+  mask-image:linear-gradient(transparent, #0009 24px 54px, transparent 59px, black 76px);
+  scrollbar-width:none}
+#stage::-webkit-scrollbar {display:none}
+#text {
+  padding:106px 28px 65vh;
+  font-size:var(--size);
+  line-height:var(--lh);
+  font-weight:550;
+  white-space:pre-wrap;
+  word-break:break-word;
+  letter-spacing:normal;
+}
+#line {
+  position:absolute;
+  top:calc(106px + var(--size) * .775);
+  width:100%;
+  height:2px;
+  background:linear-gradient(to right,var(--accent) 12px,transparent 12px calc(100% - 12px),var(--accent) 0);
+  pointer-events:none;
+}
+#editor {position:relative;display:flex;flex-direction:column;gap:8px;padding:4px 12px;grid-row:2/4}
+textarea {
+  flex:1;
+  min-height:0;
+  resize:none;
+  background:#101010;
+  color:white;
+  border:1px solid #555;
+  border-radius:14px;
+  padding:12px;
+  font:18px/1.55 -apple-system,sans-serif;
+}
+#done {align-self:flex-end;flex:none;padding:0 24px}
+#tip {grid-area:3/1;text-align:center;color:#aaa;font-size:11px;line-height:22px;pointer-events:none}
+#timeDeck {
+  grid-area:4/1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(12px,5vw,52px);
+  background:#101010;
+  border-top:1px solid #ffffff26;
+}
+.clock {text-align:center}
+.clockLabel {display:block;font-size:11px;letter-spacing:.10em;font-weight:600;color:#ccc}
+.digits {
+  color:white;
+  font:600 clamp(24px,4.6vw,36px)/1.22 -apple-system,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.clock + .clock {border-left:1px solid #ffffff30;padding-left:clamp(12px,5vw,52px)}
+#timerReset {font-size:11px;letter-spacing:.06em;background:#ffffff14;border:1px solid #ffffff30}
+@media(max-width:620px) {
+  #tools {margin-inline:6px;gap:3px}
+  button {padding-inline:8px}
+  #play {width:80px}
+  label {font-size:11px;margin:0 3px;gap:4px}
+  #tip {font-size:10px}
+}
+@media(max-height:340px) {
+  body {grid-template-rows:64px minmax(0,1fr) 18px 62px}
+  #tip {line-height:18px}
+  .digits {font-size:24px}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  #tools {background:#282828;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:white}
+  button:not(.primary) {background:#333;border:1px solid white}
+  #tip,.clockLabel {color:white}
+}
 </style></head><body>
 <div id="tools"><button id="edit">Edit</button><button id="play" class="primary">▶ Start</button><button id="reset">Top</button><label>Speed<input id="speed" type="range" min="5" max="120" value="30"><span id="sv">30</span></label><label class="font">Size<input id="font" type="range" min="24" max="68" value="38"></label><span class="grow"></span></div>
 <div id="stage"><div id="text"></div></div><div id="line"></div><div id="tip">⌘±: size · Space: pause · ↑↓: 2 lines · ←→: speed · E: edit · R: top</div>
