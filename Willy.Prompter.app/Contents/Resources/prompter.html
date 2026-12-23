@@ -4,15 +4,15 @@
   color-scheme: dark;
   --size:38px;
   --lh:1.55;
-  --accent:#fafafa;
+  --accent:#f37021;
 }
 * {box-sizing:border-box}
+html,body {height:100%;overflow:clip}
 body {
   margin:0;
-  height:100vh;
   display:grid;
   grid-template-rows:64px minmax(0,1fr) 22px 78px;
-  background:#050505;
+  background:transparent;
   grid-template-columns:minmax(0,1fr);
   color:#fafafa;
   font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
@@ -22,19 +22,12 @@ body {
   z-index:2;
   margin:6px 12px;
   padding:8px;
-  display:flex;
-  gap:6px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  gap:8px;
   align-items:center;
   border-radius:26px;
-  background:
-    radial-gradient(ellipse 60% 100% at 12% -30%,#ffffff52,transparent),
-    radial-gradient(ellipse 56% 90% at 90% 130%,#ffffff38,transparent),
-    linear-gradient(172deg,#ffffff1c,transparent 52%,#ffffff0c),#292929a8;
-  -webkit-backdrop-filter:blur(12px) brightness(1.45);
-  backdrop-filter:blur(12px) brightness(1.45);
-  border:1px solid #ffffff45;
-  box-shadow:inset 0 1px 1px #ffffff65,inset 0 -1px 1px #ffffff24,
-             inset 2px 0 4px #ffffff20,inset -2px 0 4px #ffffff20,0 5px 16px #0009;
+
 }
 button {
   font:600 13px -apple-system,sans-serif;
@@ -47,24 +40,25 @@ button {
 }
 button.primary {background:var(--accent);color:#111}
 button:hover {background-color:#ffffff22}
-button.primary:hover {background-color:#ddd}
+button.primary:hover {background-color:#ff904e}
 button:active {filter:brightness(.8)}
 :focus-visible {outline:2px solid white;outline-offset:1px}
-#play {width:94px}
+#mainAction {width:94px}
+.toolGroup {display:flex;align-items:center;min-width:0;gap:4px}
 label {display:flex;align-items:center;gap:8px;flex:1;margin:0 10px;font-weight:500}
 input[type=range] {min-width:0;width:0;flex:1;margin:0;accent-color:var(--accent)}
 #sv {font-variant-numeric:tabular-nums;width:3ch}
-.grow,.hidden {display:none!important}
+.hidden {display:none!important}
 #stage,#editor {grid-area:2/1;min-height:0;background:#050505}
+body {background:#050505}
+html.native-glass body {background:transparent}
+html:not(.native-glass) #tools {background:#242424}
 #stage {
-  grid-row:1/3;
   overflow:auto;
-  -webkit-mask-image:linear-gradient(transparent, #0009 24px 54px, transparent 59px, black 76px);
-  mask-image:linear-gradient(transparent, #0009 24px 54px, transparent 59px, black 76px);
   scrollbar-width:none}
 #stage::-webkit-scrollbar {display:none}
 #text {
-  padding:106px 28px 65vh;
+  padding:42px 28px 65vh;
   font-size:var(--size);
   line-height:var(--lh);
   font-weight:550;
@@ -92,14 +86,14 @@ textarea {
   padding:12px;
   font:18px/1.55 -apple-system,sans-serif;
 }
-#done {align-self:flex-end;flex:none;padding:0 24px}
 #tip {grid-area:3/1;text-align:center;color:#aaa;font-size:11px;line-height:22px;pointer-events:none}
 #timeDeck {
   grid-area:4/1;
-  display:flex;
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr 1fr;
   align-items:center;
-  justify-content:center;
-  gap:clamp(12px,5vw,52px);
+  --clock-gap:clamp(12px,3vw,28px);
   background:#101010;
   border-top:1px solid #ffffff26;
 }
@@ -110,12 +104,29 @@ textarea {
   font:600 clamp(24px,4.6vw,36px)/1.22 -apple-system,sans-serif;
   font-variant-numeric:tabular-nums;
 }
-.clock + .clock {border-left:1px solid #ffffff30;padding-left:clamp(12px,5vw,52px)}
-#timerReset {font-size:11px;letter-spacing:.06em;background:#ffffff14;border:1px solid #ffffff30}
+.clock.total {justify-self:end;margin-right:var(--clock-gap)}
+.clock.speak {justify-self:start;margin-left:var(--clock-gap)}
+#timeDeck::before {
+  content:"";
+  position:absolute;
+  inset:18px auto 18px 50%;
+  width:1px;
+  background:#ffffff30;
+}
+#timerReset {
+  position:absolute;
+  right:clamp(8px,2vw,20px);
+  top:50%;
+  translate:0 -50%;
+  font-size:11px;
+  letter-spacing:.06em;
+  background:#ffffff14;
+  border:1px solid #ffffff30;
+}
 @media(max-width:620px) {
-  #tools {margin-inline:6px;gap:3px}
+  #tools {gap:3px}
   button {padding-inline:8px}
-  #play {width:80px}
+  #mainAction {width:80px}
   label {font-size:11px;margin:0 3px;gap:4px}
   #tip {font-size:10px}
 }
@@ -125,14 +136,21 @@ textarea {
   .digits {font-size:24px}
 }
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
-  #tools {background:#282828;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:white}
+  #tools {outline:1px solid #aaa}
   button:not(.primary) {background:#333;border:1px solid white}
   #tip,.clockLabel {color:white}
 }
 </style></head><body>
-<div id="tools"><button id="edit">Edit</button><button id="play" class="primary">▶ Start</button><button id="reset">Top</button><label>Speed<input id="speed" type="range" min="5" max="120" value="30"><span id="sv">30</span></label><label class="font">Size<input id="font" type="range" min="24" max="68" value="38"></label><span class="grow"></span></div>
+<div id="tools">
+  <div class="toolGroup"><button id="edit">Edit</button><label>Speed<input id="speed" type="range" min="5" max="120" value="30"><span id="sv">30</span></label></div>
+  <button id="mainAction" class="primary">Action!</button>
+  <div class="toolGroup">
+    <button id="reset">Top</button>
+    <label>Size<input id="font" type="range" min="24" max="68" value="38"></label>
+  </div>
+</div>
 <div id="stage"><div id="text"></div></div><div id="line"></div><div id="tip">⌘±: size · Space: pause · ↑↓: 2 lines · ←→: speed · E: edit · R: top</div>
-<div id="editor"><textarea id="input" spellcheck="false"></textarea><button id="done" class="primary">Action!</button></div>
+<div id="editor"><textarea id="input" spellcheck="false"></textarea></div>
 <div id="timeDeck"><div class="clock total"><span class="clockLabel">TOTAL</span><span id="totalTimer" class="digits">00:00:00</span></div><div class="clock speak"><span class="clockLabel">SPEAK</span><span id="speakTimer" class="digits">00:00:00</span></div><button id="timerReset" title="Click: reset SPEAK · Double-click: reset TOTAL">RESET</button></div>
 <script>
 const $=id=>document.getElementById(id),stage=$('stage'),input=$('input'),text=$('text');let playing=false,last=0,carry=0,elapsed=0,timerStarted=0,totalStarted=0;
@@ -142,13 +160,28 @@ function sync(){text.textContent=input.value;$('sv').textContent=$('speed').valu
 function timerSeconds(now){return Math.floor((elapsed+(playing?now-timerStarted:0))/1000)}
 function formatTimer(total){const hours=Math.floor(total/3600),minutes=Math.floor(total%3600/60),seconds=total%60;return [hours,minutes,seconds].map(value=>String(value).padStart(2,'0')).join(':')}
 function updateTimer(now=performance.now()){$('speakTimer').textContent=formatTimer(timerSeconds(now));$('totalTimer').textContent=formatTimer(totalStarted?Math.floor((now-totalStarted)/1000):0)}
-function play(v){const now=performance.now();if(v!==playing){if(v){timerStarted=now;if(!totalStarted)totalStarted=now}else elapsed+=now-timerStarted}playing=v;$('play').textContent=v?'❚❚ Pause':'▶ Start';last=now;carry=0;updateTimer(now)}
+function play(v){const now=performance.now();if(v!==playing){if(v){timerStarted=now;if(!totalStarted)totalStarted=now}else elapsed+=now-timerStarted}playing=v;updateMainAction();last=now;carry=0;updateTimer(now)}
 function resetTimer(){elapsed=0;if(playing)timerStarted=performance.now();updateTimer()}
 function resetTotal(){if(totalStarted)totalStarted=performance.now();updateTimer()}
 function tick(now){updateTimer(now);if(playing){let px=+$('speed').value*(now-last)/1000+carry,whole=Math.floor(px);carry=px-whole;if(whole)stage.scrollTop+=whole;if(stage.scrollTop+stage.clientHeight>=stage.scrollHeight-2)play(false)}last=now;requestAnimationFrame(tick)}
-function edit(on){play(false);$('editor').classList.toggle('hidden',!on);if(on)input.focus();else sync()}
+function isEditing() {
+  return !$('editor').classList.contains('hidden');
+}
+function updateMainAction() {
+  $('mainAction').textContent = isEditing() ? 'Action!' : playing ? '❚❚ Pause' : '▶ Start';
+}
+function edit(on) {
+  $('editor').classList.toggle('hidden', !on);
+  play(false);
+  if (on) input.focus();
+  else sync();
+}
 function jumpLines(count){const lineHeight=parseFloat(getComputedStyle(text).lineHeight)||59;stage.scrollBy({top:lineHeight*count,behavior:'smooth'})}
-$('edit').onclick=()=>edit(true);$('done').onclick=()=>edit(false);$('play').onclick=()=>play(!playing);$('reset').onclick=()=>{play(false);stage.scrollTop=0};$('timerReset').onclick=resetTimer;$('timerReset').ondblclick=e=>{e.preventDefault();resetTotal()};['speed','font'].forEach(id=>$(id).oninput=sync);input.oninput=save;
+$('edit').onclick=()=>edit(true);$('mainAction').onclick = () => {
+  if (isEditing()) edit(false);
+  else play(!playing);
+};
+$('reset').onclick=()=>{play(false);stage.scrollTop=0};$('timerReset').onclick=resetTimer;$('timerReset').ondblclick=e=>{e.preventDefault();resetTotal()};['speed','font'].forEach(id=>$(id).oninput=sync);input.oninput=save;
 function adjustFont(delta){$('font').value=Math.max(24,Math.min(68,+$('font').value+delta));sync()}
 document.onkeydown=e=>{if(e.metaKey&&(e.code==='Equal'||e.code==='NumpadAdd'||e.code==='Minus'||e.code==='NumpadSubtract')){e.preventDefault();e.stopPropagation();adjustFont(e.code==='Minus'||e.code==='NumpadSubtract'?-2:2);return}if(!$('editor').classList.contains('hidden')){if(e.key==='Escape')edit(false);return}const handled=['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyE','KeyR'].includes(e.code);if(handled){e.preventDefault();e.stopPropagation()}if(e.code==='Space')play(!playing);else if(e.code==='ArrowUp')jumpLines(-2);else if(e.code==='ArrowDown')jumpLines(2);else if(e.code==='ArrowLeft'){$('speed').value=Math.max(5,+$('speed').value-3);sync()}else if(e.code==='ArrowRight'){$('speed').value=Math.min(120,+$('speed').value+3);sync()}else if(e.code==='KeyE')edit(true);else if(e.code==='KeyR')$('reset').click()};sync();requestAnimationFrame(tick);
 </script></body></html>

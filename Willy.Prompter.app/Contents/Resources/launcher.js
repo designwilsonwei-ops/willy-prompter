@@ -36,6 +36,14 @@ const PrompterAppDelegate = $.WillyPrompterAppDelegate;
 function run(argv) {
   const app = $.NSApplication.sharedApplication;
   app.setActivationPolicy($.NSApplicationActivationPolicyRegular);
+  const appearance = app.effectiveAppearance.bestMatchFromAppearancesWithNames([
+    $.NSAppearanceNameAqua, $.NSAppearanceNameDarkAqua
+  ]);
+  if (ObjC.unwrap(appearance) === ObjC.unwrap($.NSAppearanceNameDarkAqua)) {
+    const iconPath = $(argv[0]).stringByDeletingLastPathComponent.stringByAppendingPathComponent('AppIcon-Dark.png');
+    const icon = $.NSImage.alloc.initWithContentsOfFile(iconPath);
+    if (!icon.isNil()) app.applicationIconImage = icon;
+  }
   appDelegate = PrompterAppDelegate.alloc.init;
   app.delegate = appDelegate;
 
@@ -75,10 +83,34 @@ function run(argv) {
   mainWindow.level = $.NSFloatingWindowLevel;
   mainWindow.minSize = $.NSMakeSize(460, 280);
 
+  const hasNativeGlass = !$.NSClassFromString('NSGlassEffectView').isNil();
   const config = $.WKWebViewConfiguration.alloc.init;
+  if (hasNativeGlass) {
+    const source = "document.documentElement.classList.add('native-glass')";
+    const script = $.WKUserScript.alloc.initWithSourceInjectionTimeForMainFrameOnly(
+      source, $.WKUserScriptInjectionTimeAtDocumentEnd, true
+    );
+    config.userContentController.addUserScript(script);
+  }
   webView = $.WKWebView.alloc.initWithFrameConfiguration($.NSMakeRect(0, 0, width, height), config);
   webView.autoresizingMask = $.NSViewWidthSizable | $.NSViewHeightSizable;
-  mainWindow.contentView = webView;
+  if (hasNativeGlass) {
+    const surface = $.NSView.alloc.initWithFrame($.NSMakeRect(0, 0, width, height));
+    surface.appearance = $.NSAppearance.appearanceNamed($.NSAppearanceNameDarkAqua);
+    mainWindow.backgroundColor = $.NSColor.colorWithWhiteAlpha(0.055, 1);
+
+    const glass = $.NSGlassEffectView.alloc.initWithFrame($.NSMakeRect(12, height - 58, width - 24, 52));
+    glass.cornerRadius = 26;
+    glass.autoresizingMask = $.NSViewWidthSizable | $.NSViewMinYMargin;
+    surface.addSubview(glass);
+
+    // Keep the original web controls and their event handlers above the system material.
+    webView.setValueForKey($.NSNumber.numberWithBool(false), 'drawsBackground');
+    surface.addSubview(webView);
+    mainWindow.contentView = surface;
+  } else {
+    mainWindow.contentView = webView;
+  }
 
   const fileURL = $.NSURL.fileURLWithPath($(argv[0]));
   const accessURL = fileURL.URLByDeletingLastPathComponent;
