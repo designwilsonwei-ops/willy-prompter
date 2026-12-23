@@ -1,0 +1,3 @@
+#!/bin/zsh
+APP_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+exec /usr/bin/osascript -l JavaScript "$APP_ROOT/Resources/launcher.js" "$APP_ROOT/Resources/prompter.html"
